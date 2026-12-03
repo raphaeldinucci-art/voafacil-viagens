@@ -12,8 +12,27 @@ dialog header{display:flex;align-items:center;justify-content:space-between;colo
 #grade #todos{grid-column:1/-1;justify-content:center;font-weight:700}
 #grade button[aria-pressed="true"]{background:#135d75;border-color:white}
 @media (max-height:480px) and (min-width:500px){dialog{width:min(94vw,640px)}#grade{grid-template-columns:repeat(3,1fr)}}
-nav{display:flex;gap:8px;margin:0 0 18px}nav a{flex:1;text-align:center;padding:12px 4px;border:1px solid #bed1df;border-radius:10px;color:#123454;text-decoration:none;background:white;font:600 16px system-ui}nav a[aria-current]{background:#123454;color:white}[hidden]{display:none!important}.escolher{position:relative;background:#0876f5;color:white;text-align:center;padding:16px;border-radius:12px;cursor:pointer}.escolher input{position:absolute;inset:0;opacity:0;margin:0;height:100%;cursor:pointer}.escolher:focus-within{outline:3px solid #123454}#nome{overflow-wrap:anywhere}#alternativas button{margin:5px;padding:12px;border-radius:8px}#estado:empty{display:none}#gerar{width:100%;margin-top:12px;padding:14px;background:#086df6;color:white;border:0;border-radius:8px;font-weight:700}#baixar{display:block;margin-top:10px}#compartilhar{width:100%;margin-top:10px;padding:14px;background:#123454;border:0;border-radius:8px;color:white;font-weight:700}</style>
-<main><header>VoaFácil Viagens</header><nav aria-label="Painel"><a id="abaPdf" href="#pdf">Orçamento em PDF</a><a id="abaCalc" href="#calculadora">Calculadora</a></nav><div id="telaPdf"><h1>Orçamento em PDF</h1>
+nav{display:flex;gap:8px;margin:0 0 18px}nav a{flex:1;text-align:center;padding:12px 4px;border:1px solid #bed1df;border-radius:10px;color:#123454;text-decoration:none;background:white;font:600 16px system-ui}nav a[aria-current]{background:#123454;color:white}[hidden]{display:none!important}.escolher{position:relative;background:#0876f5;color:white;text-align:center;padding:16px;border-radius:12px;cursor:pointer}.escolher input{position:absolute;inset:0;opacity:0;margin:0;height:100%;cursor:pointer}.escolher:focus-within{outline:3px solid #123454}#nome{overflow-wrap:anywhere}#alternativas button{margin:5px;padding:12px;border-radius:8px}#estado:empty{display:none}#gerar{width:100%;margin-top:12px;padding:14px;background:#086df6;color:white;border:0;border-radius:8px;font-weight:700}#baixar{display:block;margin-top:10px}#compartilhar{width:100%;margin-top:10px;padding:14px;background:#123454;border:0;border-radius:8px;color:white;font-weight:700}#telaVoos .hide{display:none!important}#telaVoos button,#buyerList a{display:inline-block;border:1px solid #bed1df;border-radius:10px;background:white;color:#123454;padding:12px;font-weight:600}
+#telaVoos button.primary,#flightLogin button,#buyerList a{background:#0876f5;color:white;border-color:#0876f5;text-decoration:none}
+.flight-actions{display:flex;gap:8px;flex-wrap:wrap}#buyerList article,#soldForm{margin:18px 0;padding:16px;border:1px solid #bed1df;border-radius:12px}
+#soldForm textarea{width:100%;display:block;font:inherit;border:1px solid #738a98;border-radius:8px;padding:12px;margin:8px 0 18px}
+#buyerList ul{padding:0;list-style:none}#buyerList li{white-space:pre-line;border-bottom:1px solid #bed1df;padding:10px 0}#buyerList article{overflow-wrap:anywhere}
+</style>
+<main><header>VoaFácil Viagens</header><nav aria-label="Painel"><a id="abaPdf" href="#pdf">Orçamento em PDF</a><a id="abaCalc" href="#calculadora">Calculadora</a><a id="abaVoos" href="#voos-vendidos">Voos vendidos</a></nav><div id="telaVoos" hidden><h1>Voos vendidos</h1>
+<form id="flightLogin" hidden><p>Entre com seu acesso do VoaFácil Gestão para consultar as vendas.</p>
+<label>Usuário<input name="username" autocomplete="username" required></label><label>Senha<input name="password" type="password" autocomplete="current-password" required></label>
+<button>Entrar</button></form><p role="status" id="soldMessage"></p><div id="privateFlights" hidden>
+<div class="flight-actions"><button class="primary" id="chooseTicket">Ler PDF</button><button id="manualFlight">Adicionar manualmente</button></div>
+<input type="file" id="soldTicket" accept="application/pdf,.pdf" hidden>
+<form id="soldForm" class="hide">
+<h2>Dados da venda</h2><label>Comprador<input name="buyer" maxlength="120" required></label>
+<label>Passageiros<textarea name="passengers" rows="3" maxlength="3000" placeholder="Um nome por linha" required></textarea></label>
+<label>Valor total da venda (R$)<input name="sold" type="text" inputmode="decimal" placeholder="0,00" required></label>
+<label>Data da compra<input name="date" type="date" required></label>
+<label>Localizador do voo<input name="locator" maxlength="30" autocapitalize="characters" required></label>
+<div class="flight-actions"><button class="primary" type="submit">Salvar venda</button><button type="button" id="cancelFlight">Cancelar</button></div>
+</form>
+<div id="buyerList"></div></div></div><div id="telaPdf"><h1>Orçamento em PDF</h1>
 <label class="btn escolher">Escolher PDF<input id="file" type="file" accept=".pdf,application/pdf"></label>
 <p id="nome"></p>
 <a id="abrirPdf" target="_blank" rel="noopener" hidden>Ver PDF escolhido</a></div><div id="telaCalc" hidden><h1>Simulador de parcelamento</h1><p id="estado" role="status"></p><div id="alternativas"></div><section id="campos"><label>Valor líquido (R$)<input id="valor" inputmode="decimal" placeholder="0,00"></label><label>Bandeira<select id="bandeira"><option value="0">Visa</option><option value="1">Mastercard</option><option value="2">Amex</option><option value="2">Elo</option><option value="2">Hiper</option></select></label></section>
@@ -95,9 +114,11 @@ bandeira.onchange=atualizar;
 let lendoOrcamento=false;
 function exibirTela(){
  const calc=location.hash==='#calculadora';
- porId('telaPdf').hidden=calc;
+ const voos=location.hash==='#voos-vendidos';
+ porId('telaVoos').hidden=!voos;
+ porId('telaPdf').hidden=calc || voos;
  porId('telaCalc').hidden=!calc;
- for(const [id,ativa] of [['abaPdf',!calc],['abaCalc',calc]]){
+ for(const [id,ativa] of [['abaPdf',!calc && !voos],['abaCalc',calc],['abaVoos',voos]]){
   if(ativa) porId(id).setAttribute('aria-current','page');
   else porId(id).removeAttribute('aria-current');
  }
@@ -122,4 +143,4 @@ else{
 }
 window.addEventListener('hashchange',exibirTela);
 exibirTela();
-</script><script src="gerar-pdf.js?v=11"></script><script>atualizar();</script><script src="cotacao.js?v=8"></script></html>
+</script><script src="gerar-pdf.js?v=11"></script><script>atualizar();</script><script src="cotacao.js?v=8"></script><script src="voos-vendidos.js?v=1"></script></html>
